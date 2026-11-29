@@ -1,0 +1,30 @@
+{
+  "name": "xeu-skills",
+  "version": "0.1.0",
+  "description": "Xeu's custom agent skills: dev gates (architecture/frontend/planning/quality), AI code review, project scaffolding, and Python layout.",
+  "author": {
+    "name": "Xeu",
+    "url": "https://github.com/Xeubad"
+  },
+  "homepage": "https://github.com/Xeubad/xeu-skills",
+  "repository": "https://github.com/Xeubad/xeu-skills",
+  "license": "MIT",
+  "keywords": [
+    "engineering",
+    "dev-gates",
+    "code-review",
+    "project-pipeline",
+    "chinese-workflows"
+  ],
+  "skills": [
+    "./skills/engineering/review-ai-code",
+    "./skills/engineering/python-project-layout",
+    "./skills/engineering/project-report",
+    "./skills/dev-gates/dev-architecture",
+    "./skills/dev-gates/dev-frontend",
+    "./skills/dev-gates/dev-planning",
+    "./skills/dev-gates/dev-quality",
+    "./skills/dev-gates/project-pipeline",
+    "./skills/engineering/github-repo-setup"
+  ]
+}
