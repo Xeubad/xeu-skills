@@ -1,6 +1,6 @@
 ---
 name: review-ai-code
-description: Use when reviewing code an AI or agent wrote — a diff, a PR, a generated file, or a branch before merging. Checks requirement drift, swallowed errors, fake tests, and hallucinated dependencies. 用于审阅 AI 生成的代码改动、合并前自检、代码评审，尤其是"能跑但不敢信"的改动。
+description: Use when reviewing code an AI or agent wrote — a diff, a PR, a generated file, or a branch before merging. Checks requirement drift, swallowed errors, fake tests, and hallucinated dependencies. 用于审阅 AI 生成的代码改动、合并前自检、代码评审，尤其是"能跑但不敢信"的改动。触发词：review, 审 AI 代码, 需求漂移, 假测试, 幻觉依赖。
 ---
 
 # 审 AI 写的代码

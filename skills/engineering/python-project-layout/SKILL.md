@@ -1,6 +1,6 @@
 ---
 name: python-project-layout
-description: 规划和整理 Python 项目的文件存放结构，新项目和已有项目都能用。开工前根据项目类型出目录骨架、分层规则、"新代码放哪"对照表和自动检查；开发中或完成后扫描现有项目，找出散落文件、utils 垃圾堆、反向依赖、缺测试的模块，再给出可以分步执行的迁移计划。触发词：Python 项目结构、目录规划、文件乱放、py 文件放哪、项目整理、重构目录、src layout、python project structure、layout audit。
+description: Use when planning or refactoring Python project file structure, before starting a new Python project, or when files are scattered (utils dumping ground, reverse dependencies, missing tests). Generates layout skeleton & placement rules upfront, or audits existing projects and delivers step-by-step migration plan. 用于规划或整理 Python 项目文件结构、新项目开工前规划目录、或现有项目文件乱放（utils 垃圾堆、反向依赖、缺测试）。开工前生成目录骨架与存放规则，或扫描已有项目并给出分步迁移计划。触发词：Python 项目结构, 目录规划, 文件乱放, src layout, layout audit。
 ---
 
 # Python 项目文件存放规划

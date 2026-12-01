@@ -1,6 +1,6 @@
 ---
 name: project-report
-description: Use when turning a code project into a presentation for a report, review, defense, or demo — analyzing the repo, drawing system architecture diagrams, and delivering HTML slides (with PDF) and/or editable PPTX. 用于项目汇报、答辩、评审演示：先分析项目，再画系统架构图，产出 HTML 演示（附 PDF）或可编辑 PPTX。
+description: Use when turning a code project into a presentation for a report, review, defense, or demo — analyzing the repo, drawing system architecture diagrams, and delivering HTML slides (with PDF) and/or editable PPTX. 用于项目汇报、答辩、评审演示：先分析项目，再画系统架构图，产出 HTML 演示（附 PDF）或可编辑 PPTX。触发词：report, 项目汇报, 答辩, 架构图, PPTX。
 ---
 
 # 项目汇报

@@ -1,6 +1,6 @@
 ---
 name: dev-frontend
-description: Use when building or restyling a web UI — visual direction, interaction and motion detail, React/Next performance, React composition, Ant Design usage, modern web baseline, or when an interface looks generically AI-generated. 用于前端界面设计、交互与动效、React/Next 性能、组件组合、Ant Design、现代 Web 能力选型、把"AI 味"界面改成有设计感的界面。
+description: Use when building or restyling a web UI — visual direction, interaction and motion detail, React/Next performance, React composition, Ant Design usage, modern web baseline, or when an interface looks generically AI-generated. 用于前端界面设计、交互与动效、React/Next 性能、组件组合、Ant Design、现代 Web 能力选型、把"AI 味"界面改成有设计感的界面。触发词：frontend, 前端设计, React, Ant Design, 去 AI 味。
 ---
 
 # 前端界面
