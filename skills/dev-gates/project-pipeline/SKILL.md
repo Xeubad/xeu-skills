@@ -1,6 +1,6 @@
 ---
 name: project-pipeline
-description: Use when starting a new project, new feature, or major refactor — or when a project "runs but can't be explained". Drives requirement confirmation → domain language → architecture → flow/sequence diagrams → interface contracts → task plan → verified build → handoff, with a completeness scorecard. 用于立项、需求梳理、架构设计、功能流程图、接口契约、项目完整度自检、准备面试讲项目。
+description: Use when starting a new project, new feature, or major refactor — or when a project "runs but can't be explained". Drives requirement confirmation → domain language → architecture → flow/sequence diagrams → interface contracts → task plan → verified build → handoff, with a completeness scorecard. 用于立项、需求梳理、架构设计、功能流程图、接口契约、项目完整度自检、准备面试讲项目。触发词：pipeline, 立项, 需求梳理, 接口契约, 完整度评分。
 allowed-tools: Read, Write, Edit, Bash, Task, Skill
 ---
 

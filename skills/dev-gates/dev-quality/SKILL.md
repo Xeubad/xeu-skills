@@ -1,6 +1,6 @@
 ---
 name: dev-quality
-description: Use when writing or changing code, fixing a bug, a test fails, deciding whether work is actually finished, or before merging/committing — routes to TDD, systematic debugging, completion verification, and code review. 用于写代码、改 bug、测试失败、判断是否真的做完、提交前自检、代码评审。
+description: Use when writing or changing code, fixing a bug, a test fails, deciding whether work is actually finished, or before merging/committing — routes to TDD, systematic debugging, completion verification, and code review. 用于写代码、改 bug、测试失败、判断是否真的做完、提交前自检、代码评审。触发词：quality, TDD, 调试, 完成验证, 代码评审。
 ---
 
 # 开发质量（四道纪律）

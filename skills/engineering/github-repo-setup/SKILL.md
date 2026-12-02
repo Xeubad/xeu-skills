@@ -1,6 +1,6 @@
 ---
 name: github-repo-setup
-description: 新建项目并按规范流程发布到 GitHub。生成仓库骨架（带徽章的 README、LICENSE、CHANGELOG、贡献指南、安全说明、Issue/PR 模板、CI、Dependabot），创建远程仓库并配置设置、标签和分支保护；之后每次改动都走"分支 → Conventional Commits 提交 → 中文 PR → CI 通过 → 合并 → 核对"；发版时打 SemVer 附注标签并发布 GitHub Release。触发词：新建 GitHub 仓库、发布到 GitHub、初始化仓库、创建 repo、规范提交、提 PR、打标签、发版、加徽章、github repo setup。
+description: Use when creating a new GitHub repository from scratch, publishing an existing project to GitHub, or setting up repo standards (README badges, LICENSE, CHANGELOG, CI, branch protection). Covers initial scaffold → remote setup → PR-based workflow. Release process delegates to release-skills. 用于新建 GitHub 仓库、发布已有项目到 GitHub、配置仓库规范（徽章、许可证、变更日志、CI、分支保护），涵盖骨架生成 → 远程设置 → PR 工作流。发版流程交给 release-skills。触发词：github repo setup, 新建仓库, 发布到 GitHub, 配置 CI, 分支保护。
 ---
 
 # GitHub 新项目规范流程
@@ -11,7 +11,7 @@ description: 新建项目并按规范流程发布到 GitHub。生成仓库骨架
 2. 本地骨架：`scripts/scaffold.sh`
 3. 远程仓库：创建、首次推送、设置、标签、分支保护
 4. 日常改动：分支 → 提交 → PR → 合并 → 核对
-5. 发版：CHANGELOG → 标签 → Release
+5. 发版：判断时机，调用 `release-skills` 执行
 
 `<skill>` 指本技能目录。本机的 `gh` 偶尔会卡住，所以每个 `gh` 调用都要加超时。超时函数定义在 `<skill>/scripts/timeout.sh`：
 ```bash
@@ -23,6 +23,7 @@ source <skill>/scripts/timeout.sh   # 或把 timeout.sh 的内容贴到这里
 - 本机长期规则优先：PR 标题和正文用中文；合并进主分支前必须先 commit；合并后要核对合并 SHA 和 main 上的 Actions。
 - `Xeubad/oh-mygo-music` 有自己的发布流程（"创建 commit"就是发布），不用本技能。
 - 写 PR 正文时，如果有 `中文PR说明整理` 技能就用它；Python 项目的目录结构交给 `python-project-layout`。
+- **发版（第 5 步）交给 `release-skills` 执行**，本技能只管建仓骨架和日常 PR 流程。
 - 删仓库、改可见性、强推、删标签，都要先问用户。
 
 ## 第 0 步：预检
@@ -127,7 +128,7 @@ jobs:
 - **Go**：不用矩阵，`actions/setup-go@v5`（`go-version-file: go.mod`）→ `go vet ./...` → `go test ./...` → `go build ./...`
 - **generic**：`test` 只跑 `actions/checkout` 加一个文件检查（例如 markdownlint），保证 `ci` 检查存在
 
-不要用 release-drafter。Release 说明从 CHANGELOG 抽取（见第 5 步）。
+不要用 release-drafter。Release 说明交给 `release-skills`（见第 5 步）。
 
 ### 2.4 预提交钩子（可选，不问直接生成）
 用 `pre-commit` 或 `husky`（根据技术栈选），配置：
@@ -308,36 +309,30 @@ t 20 gh pr view --json number,url,state,statusCheckRollup
    ```
 
 ## 第 5 步：发版
-发版前准备：
-1. **更新 CHANGELOG.md**：把 `[Unreleased]` 下的内容整理成 `[x.y.z] - YYYY-MM-DD`，按 Added / Changed / Deprecated / Removed / Fixed / Security 分类
-2. 提交：`git commit -am "chore: 准备 vx.y.z 发布"`
-3. 创建附注标签：
-   ```bash
-   git tag -a vx.y.z -m "Release vx.y.z
 
-   主要改动：
-   - ...
-   "
-   git push origin vx.y.z
-   ```
-4. 创建 GitHub Release：
-   ```bash
-   VER=x.y.z
-   awk -v ver="## [$VER]" 'index($0,ver)==1{grab=1;next} grab&&/^## \[/{exit} grab{print}' CHANGELOG.md > /tmp/notes-$VER.txt
-   timeout_run 60 gh release create v$VER --title "v$VER" --notes-file /tmp/notes-$VER.txt --verify-tag
-   ```
-   `awk` 抽取 CHANGELOG 里该版本的内容（从 `## [x.y.z]` 到下一个 `## [`，不包括下一个标题）。检查：
-   ```bash
-   timeout_run 20 gh release view v$VER --json tagName,createdAt,url
-   ```
-5. 如果有编译产物（binary / wheel / npm package），用 `gh release upload v$VER <文件>` 上传，或在 CI 里自动上传。
+**交给 `release-skills` 执行。** 本技能只负责判断"什么时候该发版"，具体怎么推断版本号、写 CHANGELOG、打标签、发 GitHub Release，全部调用 `release-skills`（它是通用发布工作流，支持 Node.js / Python / Rust / Claude Plugin / 通用项目，还能回填历史 Release）。
 
-语义化版本（SemVer）规则：
-- `fix` → Patch（x.y.Z）
-- `feat` → Minor（x.Y.0）
-- Breaking Change → Major（X.0.0）
+触发时机（满足任一条件）：
+1. 功能完整、CI 通过，准备公开发布
+2. 有 Breaking Change，需要 bump major version
+3. 用户明确说"发版 / release / 打标签 / 推送新版本"
 
-0.x 版本不保证兼容。
+调用方式：直接用 `Skill` 工具调用 `release-skills`，让它接管版本推断、CHANGELOG 整理、打标签、创建 GitHub Release 的全过程。
+
+**降级方案**（`release-skills` 不可用时的最小闭环）：
+```bash
+# 1. 更新 CHANGELOG.md：把 [Unreleased] 整理成 [x.y.z] - YYYY-MM-DD
+git commit -am "chore: 准备 vx.y.z 发布"
+
+# 2. 打附注标签并推送
+git tag -a vx.y.z -m "Release vx.y.z"
+git push origin vx.y.z
+
+# 3. 创建 GitHub Release（notes 从 CHANGELOG 对应版本段落抽取）
+timeout_run 60 gh release create vx.y.z --title "vx.y.z" --notes-file /tmp/notes.txt --verify-tag
+timeout_run 20 gh release view vx.y.z --json tagName,createdAt,url
+```
+SemVer 规则：`fix` → Patch，`feat` → Minor，Breaking Change → Major，0.x 版本不保证兼容。
 
 ## 检查清单
 交付前逐条确认：

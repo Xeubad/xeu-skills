@@ -1,6 +1,6 @@
 ---
 name: dev-planning
-description: Use when a spec or requirement must become an execution plan, when implementing a plan task-by-task, when tasks are independent enough to parallelize, or when finishing/merging a branch — task decomposition, execution loops, subagent dispatch, worktree isolation. 用于拆任务、写实施计划、执行计划、并行派发子任务、收尾合并分支。
+description: Use when a spec or requirement must become an execution plan, when implementing a plan task-by-task, when tasks are independent enough to parallelize, or when finishing/merging a branch — task decomposition, execution loops, subagent dispatch, worktree isolation. 用于拆任务、写实施计划、执行计划、并行派发子任务、收尾合并分支。触发词：planning, 拆任务, 实施计划, 并行派发, worktree。
 ---
 
 # 计划与执行

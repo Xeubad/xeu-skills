@@ -21,7 +21,7 @@ Xeu 的自研 agent 技能集合，覆盖三件事：开发门禁（写代码前
 | `review-ai-code` | 审阅 AI 生成的改动，检查需求漂移、吞掉的错误、假测试和幻觉依赖 |
 | `python-project-layout` | 规划 Python 项目的文件存放结构，扫描散落文件、utils 垃圾堆和反向依赖，给出分步迁移计划 |
 | `project-report` | 把代码项目做成汇报材料：分析仓库、画系统架构图，产出 HTML 演示（附 PDF）或可编辑 PPTX |
-| `github-repo-setup` | 新建 GitHub 仓库的规范流程：骨架文件、远程设置与分支保护，之后按"分支 → 提交 → PR → 合并"发布，并负责打标签、发 Release |
+| `github-repo-setup` | 新建 GitHub 仓库的规范流程：骨架文件、远程设置与分支保护，之后按"分支 → 提交 → PR → 合并"发布。发版流程交给 `release-skills` |
 
 ## 目录结构
 

@@ -1,6 +1,6 @@
 ---
 name: dev-architecture
-description: Use when designing a new service or module, deciding layer boundaries, refactoring tangled code into clean/hexagonal/DDD structure, unifying messy domain terminology, or recording a hard-to-reverse technical decision. 用于架构设计、分层与边界、Clean/Hexagonal/DDD、统一术语与领域模型、写架构决策记录 ADR。
+description: Use when designing a new service or module, deciding layer boundaries, refactoring tangled code into clean/hexagonal/DDD structure, unifying messy domain terminology, or recording a hard-to-reverse technical decision. 用于架构设计、分层与边界、Clean/Hexagonal/DDD、统一术语与领域模型、写架构决策记录 ADR。触发词：architecture, 架构设计, 分层边界, DDD, ADR。
 ---
 
 # 架构与领域
