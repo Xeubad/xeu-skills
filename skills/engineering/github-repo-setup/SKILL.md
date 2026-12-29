@@ -1,6 +1,6 @@
 ---
 name: github-repo-setup
-description: Use when creating a new GitHub repository from scratch, publishing an existing project to GitHub, setting up repo standards (README badges, LICENSE, CHANGELOG, CI, branch protection), or designing/debugging its GitHub Actions release workflow. Covers initial scaffold → remote setup → PR-based workflow; local release process delegates to release-skills. 用于新建 GitHub 仓库、发布已有项目到 GitHub、配置仓库规范（徽章、许可证、变更日志、CI、分支保护）以及设计或排查 Actions 发版流程。本地发版流程交给 release-skills。触发词：github repo setup, 新建仓库, 发布到 GitHub, 配置 CI, 分支保护, Actions 发版。
+description: Use when creating or formalizing a GitHub repository (scaffold, README badges, LICENSE, CHANGELOG, CI, labels, branch protection) or writing/reviewing repository documentation in any language: README, design docs (RFC/ADR), runbooks, reference/API docs, troubleshooting guides. Covers evidence levels, templates, quality checks, docs-as-code maintenance, and multilingual docs (Chinese/English/other); local release process delegates to release-skills. 用于新建或规范 GitHub 仓库（骨架、README 徽章、许可证、变更日志、CI、标签、分支保护），以及用任意语言撰写或审查仓库文档：README、设计文档（RFC/ADR）、运行手册、参考/API 文档、故障排查文档；涵盖取证分级、模板、质量门禁、文档维护和多语言支持。本地发版流程交给 release-skills。触发词：github repo setup, 新建仓库, 发布到 GitHub, 配置 CI, 分支保护, Actions 发版, README, 写文档, 设计文档, RFC, ADR, 文档审查, runbook, API 文档。
 ---
 
 # GitHub 新项目规范流程
@@ -20,7 +20,8 @@ source <skill>/scripts/timeout.sh   # 或把 timeout.sh 的内容贴到这里
 用法：`timeout_run 30 gh repo view`。超时会以 142 退出。超时后不要反复重试，先回第 0 步检查网络。
 
 ## 和其他规则的关系
-- 本机长期规则优先：PR 标题和正文用中文；合并进主分支前必须先 commit；合并后要核对合并 SHA 和 main 上的 Actions。
+- 本机长期规则优先：PR 标题和正文默认用中文；仓库已有其他文档语言或用户明确指定时跟随该语言。合并进主分支前必须先 commit；合并后要核对合并 SHA 和 main 上的 Actions。
+- **文档写作归本技能**：README、设计文档（RFC/ADR）、运行手册、参考文档和故障排查的写法见 [references/documentation-writing.md](references/documentation-writing.md)，骨架见 [references/doc-templates.md](references/doc-templates.md)；不要默认所有仓库文档都用中文。
 - `Xeubad/oh-mygo-music` 有自己的发布流程（"创建 commit"就是发布），不用本技能。
 - 写 PR 正文时，如果有 `中文PR说明整理` 技能就用它；Python 项目的目录结构交给 `python-project-layout`。
 - **发版（第 5 步）交给 `release-skills` 执行**；本技能负责建仓骨架、日常 PR 流程，并约定由 Agent 自主决定 `vX.Y.Z` 三段式版本号，同时把规则写入目标仓库的 `AGENTS.md`。
@@ -44,6 +45,7 @@ t 20 gh api user --jq .login
 | 归属 | 当前登录用户 | 组织仓库要写组织名 |
 | 可见性 | **必须问** | 公开后，已经被看到的内容收不回来 |
 | 简介 | 从 README 或需求推断 | 一句话，显示在仓库首页 |
+| 文档语言 | 从仓库现有文档推断；新仓库没有信号时中文 | 中文、英文或其他语言；用户指定优先，不要写死中文 |
 | 技术栈 | 从文件推断 | python / node / go / generic，决定 CI 和 .gitignore |
 | 许可证 | MIT | 私有仓库可以不放，问一句 |
 | topics | 按技术栈推断 3–6 个 | 小写 |
@@ -51,14 +53,14 @@ t 20 gh api user --jq .login
 公开仓库推送前必须扫一次密钥（第 2 步第 3 条）。
 
 ## 第 2 步：本地骨架
-确认或进入目标目录，不要乱动已有的 `.git`，然后按技术栈生成骨架。用 `<skill>/scripts/scaffold.sh <仓库名> <技术栈> <许可证> "<简介>"`（生成 2.1–2.3 的默认文件，已存在文件会跳过且不覆盖；2.4 预提交钩子按需另加），或手动逐项：
+确认或进入目标目录，不要乱动已有的 `.git`，然后按技术栈生成骨架。用 `<skill>/scripts/scaffold.sh <仓库名> <技术栈> <许可证> "<简介>" [zh|en]`（第 5 个参数是文档语言，可选，默认 `zh`；生成 2.1–2.3 的默认文件，已存在文件会跳过且不覆盖；2.4 预提交钩子按需另加），或手动逐项：
 
 ### 2.1 仓库默认文件
 一次创建（不要分步问确认）：
 1. `.gitignore`：用 `gh api gitignore/templates/<Python|Node|Go>` 拿官方模板，补上 `.scratch/`、`*.local.*`、`.env.local`
 2. `LICENSE`：MIT / Apache-2.0 / 私有仓库可选，拿官方模板，年份和作者从 git 配置里读
-3. `README.md`：按下面的结构写，徽章要全，表格要平整
-4. `CONTRIBUTING.md`：Conventional Commits（见后）、PR 要过 CI、鼓励先开 Issue
+3. `README.md`：先确定文档语言（见第 1 步），按 `references/doc-templates.md` 的 README 模板写；结论先行，徽章、安装、命令和链接必须可验证，不能留未填占位符
+4. `CONTRIBUTING.md`：Conventional Commits（见后）、PR 要过 CI、鼓励先开 Issue；语言跟随仓库文档语言
 5. `SECURITY.md`：已知漏洞列表默认无、报告安全问题的联系方式（Email / 私有 Issue）、响应时间承诺（可选）
 6. `CHANGELOG.md`：标准 Keep a Changelog 格式，第一个版本号 `[Unreleased]`；版本号采用 `vX.Y.Z` 三段式，不带前导零，之后每次发版前整理
 7. `CODE_OF_CONDUCT.md`：Contributor Covenant 2.1
@@ -68,34 +70,13 @@ t 20 gh api user --jq .login
    - 日常 AI 迭代不递增版本号、不自动发版，改动先累积在 `[Unreleased]`；仅在用户要求发版或明确授权发布时，由 Agent 自主决定版本增量：Breaking Change 递增 `X` 并归零 `Y`、`Z`，新增兼容功能递增 `Y` 并归零 `Z`，修复/文档/CI/依赖/重构递增 `Z`；
    - 发版前跑测试和构建，同步包版本、README 版本徽章和 CHANGELOG，使用 annotated tag 和 GitHub Release；已推送的 tag 不重写、不删除；
    - 不要未经用户要求自行发版或递增版本号
+   - 文档语言：记录第 1 步选定的语言；README、设计文档、PR 模板和发布说明跟随该语言，用户另行指定时以用户为准
 
-README 结构（徽章全放在标题下面一行）：
-```markdown
-# <仓库名>
-
-![License](https://img.shields.io/github/license/<owner>/<repo>) ![Last Commit](https://img.shields.io/github/last-commit/<owner>/<repo>) ![Issues](https://img.shields.io/github/issues/<owner>/<repo>) ![Pull Requests](https://img.shields.io/github/issues-pr/<owner>/<repo>) ![Stars](https://img.shields.io/github/stars/<owner>/<repo>)
-
-<简介>
-
-## ✨ Features
-- ...
-
-## 🚀 Getting Started
-...
-
-## 📖 Documentation
-...
-
-## 🤝 Contributing
-...
-
-## 📄 License
-...
-```
+README 按 `references/doc-templates.md` 的 README 模板写，标题和正文使用所选语言。骨架至少包含：一句话简介、徽章（放标题下方）、功能特性、快速开始（前置条件/安装/最小示例）、用法/配置（按需）、开发/测试、贡献、许可证。命令和链接必须可验证，模板里的 `<...>` 和 `TODO` 交付前必须替换或删除。
 ### 2.2 GitHub 配置文件（`.github/`）
 一次创建：
 - `ISSUE_TEMPLATE/bug_report.md`、`ISSUE_TEMPLATE/feature_request.md`、`ISSUE_TEMPLATE/config.yml`（官方例子）
-- `PULL_REQUEST_TEMPLATE.md`：**中文**（本机长期规则），改动内容 / 测试说明 / Breaking Changes / 相关 Issue，标题最后一段写："提交时标题写成 Conventional Commits，正文和测试说明写进这里"
+- `PULL_REQUEST_TEMPLATE.md`：语言跟随仓库文档语言（用户指定优先；中文仓库用中文，英文/其他语言仓库用对应语言），包含改动内容、测试说明、文档影响（无需更新文档 / 已更新 README、设计文档或 CHANGELOG）、Breaking Changes、相关 Issue；最后一句写："提交时标题写成 Conventional Commits，正文和测试说明写进这里"（按语言翻译）
 - `FUNDING.yml`（可选）：支持捐赠平台
 - `dependabot.yml`：按技术栈配（Python、npm、GitHub Actions），每周检查依赖
 
@@ -176,6 +157,16 @@ git add .
 git commit -m "chore: 初始化项目骨架"
 ```
 提交信息**必须符合 Conventional Commits**（见后）。检查 `git log -1 --oneline` 确认提交成功。
+
+### 2.7 文档写作与设计文档
+适用：README、设计文档（RFC/ADR）、运行手册、参考/API 文档、故障排查文档、概念说明。初始化只生成骨架；需要写或改这些文档时按下面执行。
+
+1. **定语言**：用户指定 > 仓库已有文档主语言 > 新仓库默认中文。支持中文、英文和其他语言；正文只使用一种语言，代码、命令、API 和标识符保持原文。
+2. **定读者和类型**：按 `references/documentation-writing.md` 的表格选类型；混合场景用主目的规则，拆篇或交叉链接。
+3. **先取证**：命令、配置、API、默认值不能编造；按 V1 executed / V2 sourced / V3 unverified 标注，V2 写 `文件:行号`；缺失信息集中问一次，不能问时标注假设，内容不足只交骨架和待办，不假装验证过。
+4. **模板和结构**：结论先行。设计文档必须写背景与问题、目标/非目标、备选方案与淘汰原因、决策、详细设计、风险、发布迁移回滚、待定问题；README 先给快速开始；runbook 必须有前置条件、验证、回滚；参考文档参数表不能有空格子。模板见 `references/doc-templates.md`。
+5. **质量门禁**：运行 `python3 <skill>/scripts/lint_doc.py <file.md> --type <readme|design|task|reference|troubleshooting|concept> --lang auto`。Critical（未闭合围栏、未填占位词或占位符）必须修复；Warning（坏链、H1、代码块语言、中文空格、表格、设计文档缺少备选方案或决策小节）要么修复，要么在交付说明里解释。再按 `references/documentation-writing.md` 的人工检查清单过一遍。
+6. **维护**：长期文档按仓库约定写 `owner`、`status`、`last_updated`、`review_cadence`、`applicable_versions`（设计文档另加 `decision_status`）；命令、配置、API 或行为变化时同步更新文档；PR 中记录文档影响。
 
 ## 第 3 步：创建远程仓库并配置
 ```bash
@@ -292,7 +283,7 @@ git diff --cached          # 确认 staging area 是你想提交的
 git push -u origin <分支名>
 t 60 gh pr create --fill --base main
 ```
-`--fill` 会从最近一次提交抽标题和正文，标题符合 Conventional Commits 就不用改；正文用中文补齐测试说明和相关 Issue。检查 PR：
+`--fill` 会从最近一次提交抽标题和正文，标题符合 Conventional Commits 就不用改；正文语言跟随仓库文档语言或用户指定（中文仓库用中文），补齐测试说明、文档影响和相关 Issue。检查 PR：
 ```bash
 t 20 gh pr view --json number,url,state,statusCheckRollup
 ```
@@ -383,7 +374,8 @@ SemVer 口径：首次发版（仓库尚无任何版本 tag）→ `v0.1.0`；之
 - [ ] `.github/workflows/` 至少有一个 CI，并且推送后触发成功
 - [ ] 分支保护开启，`gh api repos/<owner>/<repo>/branches/main/protection` 返回非 404
 - [ ] 本地有 `.secrets.baseline` 或 gitleaks 记录，公开仓库扫描通过
-- [ ] PR 模板是中文，提交信息至少有一条是 Conventional Commits 格式
+- [ ] PR 模板语言与仓库一致并包含文档影响项，提交信息至少有一条是 Conventional Commits 格式
+- [ ] README / 设计文档等已过 `lint_doc.py`，Critical 已修复，无未填占位符和坏链
 - [ ] 如果是 Python 项目，`python-project-layout` 技能的体检脚本没有违规
 - [ ] 如需发版，版本号、tag 与 Release 符合三段式规则，Release 对应 `main` 的 CI 已通过
 
