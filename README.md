@@ -1,6 +1,6 @@
 # xeu-skills
 
-Xeu 的自研 agent 技能集合，覆盖三件事：开发门禁（写代码前后的纪律）、工程工具（审查、目录规划、汇报、建仓库）、项目流水线（从立项到交付）。
+Xeu 的自研 agent 技能集合，覆盖三件事：开发门禁（写代码前后的纪律）、工程工具（审查、目录规划、汇报、建仓库、发版）、项目流水线（从立项到交付）。
 
 ## 技能一览
 
@@ -20,15 +20,16 @@ Xeu 的自研 agent 技能集合，覆盖三件事：开发门禁（写代码前
 |---|---|
 | `review-ai-code` | 审阅 AI 生成的改动，检查需求漂移、吞掉的错误、假测试和幻觉依赖 |
 | `python-project-layout` | 规划 Python 项目的文件存放结构，扫描散落文件、utils 垃圾堆和反向依赖，给出分步迁移计划 |
-| `project-report` | 把代码项目做成汇报材料：分析仓库、画系统架构图，产出 HTML 演示（附 PDF）或可编辑 PPTX |
-| `github-repo-setup` | 新建 GitHub 仓库的规范流程：骨架文件、远程设置与分支保护，之后按"分支 → 提交 → PR → 合并"发布。发版流程交给 `release-skills` |
+| `project-report` | 项目汇报总入口：分析仓库，串联 `baoyu-diagram`、`frontend-slides`、`presentations`，附 PDF/PNG 导出与 HTML 兜底模板 |
+| `github-repo-setup` | 新建 GitHub 仓库、配置分支保护和 PR 流程。设计或排查 Actions 发版时参考 [发版形态与案例](skills/engineering/github-repo-setup/references/github-actions-release-patterns.md)，本地通用发版交给 `release-skills` |
+| `release-skills` | 通用发版流程：自动探测版本文件与 CHANGELOG，处理版本推断、多语言变更日志、annotated tag、GitHub Release 与历史 Release 回填 |
 
 ## 目录结构
 
 ```
 xeu-skills/
 ├── .claude-plugin/
-│   └── plugin.json              # 插件清单，声明 9 个技能路径
+│   └── plugin.json              # 插件清单，声明 10 个技能路径
 ├── skills/
 │   ├── dev-gates/
 │   │   ├── dev-architecture/
@@ -40,6 +41,7 @@ xeu-skills/
 │       ├── github-repo-setup/
 │       ├── project-report/
 │       ├── python-project-layout/
+│       ├── release-skills/
 │       └── review-ai-code/
 ├── LICENSE
 └── README.md

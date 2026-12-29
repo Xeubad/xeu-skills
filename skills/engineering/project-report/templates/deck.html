@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>项目汇报</title>
+  <style>
+    :root {
+      --stage-bg: #060912;
+      --slide-bg: #0f172a;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --line: rgba(148, 163, 184, 0.28);
+      --font: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--stage-bg);
+      color: var(--ink);
+      font-family: var(--font);
+    }
+
+    .deck {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: var(--stage-bg);
+    }
+
+    .stage {
+      width: 1920px;
+      height: 1080px;
+      flex: none;
+      transform-origin: center center;
+    }
+
+    .slide {
+      display: none;
+      width: 1920px;
+      height: 1080px;
+      padding: 88px 112px;
+      position: relative;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 42%),
+        var(--slide-bg);
+    }
+
+    .slide.active { display: flex; }
+
+    .eyebrow {
+      margin: 0 0 24px;
+      color: var(--accent);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 1500px;
+      font-size: 104px;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 0 0 40px;
+      max-width: 1500px;
+      font-size: 64px;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 32px 0 0;
+      max-width: 1300px;
+      color: var(--muted);
+      font-size: 36px;
+      line-height: 1.5;
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 1.1em;
+      max-width: 1560px;
+      font-size: 38px;
+      line-height: 1.65;
+    }
+
+    li + li { margin-top: 18px; }
+    li::marker { color: var(--accent); }
+    strong { color: #ffffff; }
+
+    .note {
+      margin-top: 44px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 26px;
+      line-height: 1.5;
+    }
+
+    .footer {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      bottom: 48px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 22px;
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <div class="stage">
+      <section class="slide active">
+        <p class="eyebrow">PROJECT REPORT</p>
+        <h1>项目名称</h1>
+        <p class="subtitle">一句话说明项目定位、核心问题与本次汇报范围。</p>
+        <div class="footer"><span>汇报人 / 日期</span><span>01</span></div>
+      </section>
+
+      <section class="slide">
+        <div class="content">
+          <p class="eyebrow">01 / 目标与结论</p>
+          <h2>一页一个核心观点</h2>
+          <ul>
+            <li><strong>结论先行：</strong>先写听众最需要记住的一句话。</li>
+            <li><strong>证据落到出处：</strong>文件路径、命令输出或提交号。</li>
+            <li><strong>没测到的写“未测量”：</strong>不要编数字。</li>
+          </ul>
+          <p class="note">讲着用：一页一个观点；读着用：页面自带完整信息。两种密度不要混用。</p>
+        </div>
+        <div class="footer"><span>项目名称</span><span>02</span></div>
+      </section>
+
+      <section class="slide">
+        <div class="content">
+          <p class="eyebrow">02 / 架构</p>
+          <h2>系统架构图</h2>
+          <p class="note">把此页替换为内联 SVG；图宽建议 ≥1500px，直接内联而不是 &lt;img&gt;。</p>
+        </div>
+        <div class="footer"><span>项目名称</span><span>03</span></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const stage = document.querySelector(".stage");
+    const slides = [...document.querySelectorAll(".slide")];
+    let current = 0;
+
+    function fit() {
+      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    function show(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+    }
+
+    window.addEventListener("resize", fit);
+    window.addEventListener("keydown", (event) => {
+      if (["ArrowRight", "PageDown", " "].includes(event.key)) {
+        event.preventDefault();
+        show(current + 1);
+      }
+      if (["ArrowLeft", "PageUp"].includes(event.key)) {
+        event.preventDefault();
+        show(current - 1);
+      }
+    });
+
+    fit();
+    show(0);
+  </script>
+</body>
+</html>

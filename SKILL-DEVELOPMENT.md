@@ -150,7 +150,8 @@ agent：<看它是否调用了这个技能>
 例如：
 > 本技能只管**串联**汇报流程，不管具体内容生成：
 > - 画架构图：交给 `baoyu-diagram`
-> - 写演讲稿：交给 `frontend-slides`
+> - 做 HTML 演示：交给 `frontend-slides`（不可用时用本技能内置模板兜底）
+> - 做可编辑 PPT：交给 `presentations`
 > - 分析项目：用 `project-pipeline` 的完整度评分
 
 ## 5. 长期维护（按需）
