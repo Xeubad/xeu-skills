@@ -21,15 +21,14 @@ Xeu 的自研 agent 技能集合，覆盖三件事：开发门禁（写代码前
 | `review-ai-code` | 审阅 AI 生成的改动，检查需求漂移、吞掉的错误、假测试和幻觉依赖 |
 | `python-project-layout` | 规划 Python 项目的文件存放结构，扫描散落文件、utils 垃圾堆和反向依赖，给出分步迁移计划 |
 | `project-report` | 项目汇报总入口：分析仓库，串联 `baoyu-diagram`、`frontend-slides`、`presentations`，附 PDF/PNG 导出与 HTML 兜底模板 |
-| `github-repo-setup` | 新建 GitHub 仓库、配置分支保护和 PR 流程。设计或排查 Actions 发版时参考 [发版形态与案例](skills/engineering/github-repo-setup/references/github-actions-release-patterns.md)，本地通用发版交给 `release-skills` |
-| `release-skills` | 通用发版流程：自动探测版本文件与 CHANGELOG，处理版本推断、多语言变更日志、annotated tag、GitHub Release 与历史 Release 回填 |
+| `github-repo-setup` | 新建 GitHub 仓库、配置分支保护和 PR 流程。设计或排查 Actions 发版时参考 [发版形态与案例](skills/engineering/github-repo-setup/references/github-actions-release-patterns.md) |
 
 ## 目录结构
 
 ```
 xeu-skills/
 ├── .claude-plugin/
-│   └── plugin.json              # 插件清单，声明 10 个技能路径
+│   └── plugin.json              # 插件清单，声明 9 个技能路径
 ├── skills/
 │   ├── dev-gates/
 │   │   ├── dev-architecture/
@@ -41,7 +40,6 @@ xeu-skills/
 │       ├── github-repo-setup/
 │       ├── project-report/
 │       ├── python-project-layout/
-│       ├── release-skills/
 │       └── review-ai-code/
 ├── LICENSE
 └── README.md
@@ -55,6 +53,7 @@ xeu-skills/
 
 ## 不在这里的技能
 
+- `release-skills`：来自 `JimLiu/baoyu-skills` 的上游技能，由 magpie 独立安装和管理；`github-repo-setup` 会调用它完成本地发版。
 - fable 五件：从 Claude fable 模型提取，留在 magpie library。
 - 中文流程类（`中文PR说明整理` 等 6 个）：由 Alma 自动总结生成，留在 `~/.config/alma/skills`。
 
