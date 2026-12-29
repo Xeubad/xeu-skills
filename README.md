@@ -21,7 +21,7 @@ Xeu 的自研 agent 技能集合，覆盖三件事：开发门禁（写代码前
 | `review-ai-code` | 审阅 AI 生成的改动，检查需求漂移、吞掉的错误、假测试和幻觉依赖 |
 | `python-project-layout` | 规划 Python 项目的文件存放结构，扫描散落文件、utils 垃圾堆和反向依赖，给出分步迁移计划 |
 | `project-report` | 项目汇报总入口：分析仓库，串联 `baoyu-diagram`、`frontend-slides`、`presentations`，附 PDF/PNG 导出与 HTML 兜底模板 |
-| `github-repo-setup` | 新建 GitHub 仓库、配置分支保护和 PR 流程。设计或排查 Actions 发版时参考 [发版形态与案例](skills/engineering/github-repo-setup/references/github-actions-release-patterns.md) |
+| `github-repo-setup` | 新建 GitHub 仓库、配置分支保护和 PR 流程；撰写/审查 README、设计文档（RFC/ADR）、runbook、参考/API 和故障排查文档，支持中文、英文及其他语言，含 [文档写作规范](skills/engineering/github-repo-setup/references/documentation-writing.md)、[模板集](skills/engineering/github-repo-setup/references/doc-templates.md) 和 `lint_doc.py` 质量检查；设计或排查 Actions 发版时参考 [发版形态与案例](skills/engineering/github-repo-setup/references/github-actions-release-patterns.md) |
 
 ## 目录结构
 
