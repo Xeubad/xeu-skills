@@ -5,7 +5,7 @@ description: Use when turning a code project into a presentation for a report, r
 
 # 项目汇报
 
-把一个代码项目做成能直接拿去讲的演示。这个技能只管**串联**，具体活交给三个技能：
+把一个代码项目做成能直接拿去讲的演示。本技能是汇报流程的总入口（主技能），负责串联各环节和最终交付，具体能力按下表路由；`<skill>` 指本技能目录。
 
 | 环节 | 交给 | 产出 |
 |---|---|---|
@@ -14,10 +14,12 @@ description: Use when turning a code project into a presentation for a report, r
 | 可编辑 PPT | `presentations` | .pptx |
 | PDF / 逐页 PNG | 本技能 `scripts/export.mjs` | .pdf + slides/NN.png |
 
+`frontend-slides` 不可用时，HTML 演示用本技能内置的 `references/html-slides.md` + `templates/deck.html` 兜底。
+
 ## 第一步：先问三件事，再动手
 
 1. **谁听、多长时间？** 决定页数。10 分钟 ≈ 8–12 页。
-2. **讲着用还是读着用？** 讲着用 = 一页一个观点、大字；读着用 = 页面自带完整信息。对应 frontend-slides 的两种密度模式。
+2. **讲着用还是读着用？** 讲着用 = 一页一个观点、大字；读着用 = 页面自带完整信息。对应 `frontend-slides` 的两种密度模式（内置兜底规范同样适用）。
 3. **交付什么格式？** 默认 HTML + PDF。对方要改稿才出 PPTX。
 
 ## 第二步：分析项目，只拿能落到证据的东西
@@ -28,7 +30,7 @@ description: Use when turning a code project into a presentation for a report, r
 
 ## 第三步：画架构图
 
-用 `baoyu-diagram`。要和幻灯片同色时：
+架构图环节交给 `baoyu-diagram`。要和幻灯片同色时：
 
 - 在 SVG 的 `:root` 里写幻灯片同一套颜色
 - 转 PNG 时用 `--theme=svg-own`（保留 SVG 自带配色）。**不要用默认的 dark**，它会覆盖 SVG 里的颜色
@@ -41,17 +43,20 @@ bun ~/.config/magpie/library/skills/baoyu-diagram/scripts/main.ts arch.svg --the
 
 ## 第四步：做 HTML
 
-按 `frontend-slides` 的流程走。实测踩过的坑：
+HTML 演示优先交给 `frontend-slides` 完成；只有它不可用时，才用本技能内置的 `references/html-slides.md` + `templates/deck.html` 兜底。共同约束和已踩过的坑：
 
-- **背景变量必须设 `--slide-bg` 和 `--stage-bg`。** `viewport-base.css` 只认这两个，默认是白底。只设 `--bg-primary` 会导致浅色字写在白底上，几乎看不见
-- 架构图那页给图留够宽度（1920 画布里 ≥1500px），否则中文标签挤成一团
+- 单文件 HTML，零依赖；每页 `.slide` 固定 1920×1080（16:9），只做整体等比缩放，不重排内容
+- 使用 `frontend-slides` 时，背景变量必须设 `--slide-bg` 和 `--stage-bg`；它的 `viewport-base.css` 只认这两个，默认白底，只设 `--bg-primary` 会导致浅色字看不见
+- 用兜底模板时，直接复制 `<skill>/templates/deck.html`，背景用 `--stage-bg` 和 `--slide-bg`，正文用 `--ink`
+- 架构图那页给图留够宽度（1920 画布里 ≥1500px），直接内联 `<svg>`，不要用 `<img>`
+- 不靠动画传达信息：导出会关闭动画并截终态
 
 ## 第五步：导出 PDF
 
-**用本技能的导出脚本，不用 frontend-slides 自带的 `export-pdf.sh`。** 原脚本每次都在临时目录 `npm install playwright` 再下载 Chromium，本机网络下会卡 5 分钟以上。
+用本技能的导出脚本，不使用 `frontend-slides` 自带的 `export-pdf.sh`（它会临时 `npm install playwright` 并下载 Chromium，本机网络下会卡 5 分钟以上）：
 
 ```bash
-node ~/.config/magpie/library/skills/project-report/scripts/export.mjs deck.html 输出目录
+node <skill>/scripts/export.mjs deck.html 输出目录
 ```
 
 - 驱动本机 Google Chrome，不下载浏览器
@@ -59,11 +64,11 @@ node ~/.config/magpie/library/skills/project-report/scripts/export.mjs deck.html
 - 产出 `<名>.pdf` + `slides/01.png…`，实测 2 页 5 秒
 - `--scale=2` 出高清版
 
-首次在新机器用：`cd ~/.config/magpie/library/skills/project-report/scripts && bun install`
+首次在新机器用：`cd <skill>/scripts && bun install`
 
 ## 第六步：要 PPTX 时
 
-用 `presentations` 技能。架构图用第三步的 PNG@2x，不要在 PPT 里重画。两种格式共用一份 SVG 图源。
+可编辑 PPT 环节交给 `presentations` 技能。架构图用第三步的 PNG@2x，不要在 PPT 里重画。两种格式共用一份 SVG 图源。
 
 ## 交付前自检
 

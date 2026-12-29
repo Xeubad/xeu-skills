@@ -1,7 +1,7 @@
 {
   "name": "xeu-skills",
   "version": "0.1.0",
-  "description": "Xeu's custom agent skills: dev gates (architecture/frontend/planning/quality), AI code review, project scaffolding, and Python layout.",
+  "description": "Xeu's custom agent skills: dev gates (architecture/frontend/planning/quality), AI code review, project scaffolding, GitHub release workflows, and Python layout.",
   "author": {
     "name": "Xeu",
     "url": "https://github.com/Xeubad"
@@ -25,6 +25,7 @@
     "./skills/dev-gates/dev-planning",
     "./skills/dev-gates/dev-quality",
     "./skills/dev-gates/project-pipeline",
-    "./skills/engineering/github-repo-setup"
+    "./skills/engineering/github-repo-setup",
+    "./skills/engineering/release-skills"
   ]
 }

@@ -1,6 +1,6 @@
 ---
 name: github-repo-setup
-description: Use when creating a new GitHub repository from scratch, publishing an existing project to GitHub, or setting up repo standards (README badges, LICENSE, CHANGELOG, CI, branch protection). Covers initial scaffold → remote setup → PR-based workflow. Release process delegates to release-skills. 用于新建 GitHub 仓库、发布已有项目到 GitHub、配置仓库规范（徽章、许可证、变更日志、CI、分支保护），涵盖骨架生成 → 远程设置 → PR 工作流。发版流程交给 release-skills。触发词：github repo setup, 新建仓库, 发布到 GitHub, 配置 CI, 分支保护。
+description: Use when creating a new GitHub repository from scratch, publishing an existing project to GitHub, setting up repo standards (README badges, LICENSE, CHANGELOG, CI, branch protection), or designing/debugging its GitHub Actions release workflow. Covers initial scaffold → remote setup → PR-based workflow; local release process delegates to release-skills. 用于新建 GitHub 仓库、发布已有项目到 GitHub、配置仓库规范（徽章、许可证、变更日志、CI、分支保护）以及设计或排查 Actions 发版流程。本地发版流程交给 release-skills。触发词：github repo setup, 新建仓库, 发布到 GitHub, 配置 CI, 分支保护, Actions 发版。
 ---
 
 # GitHub 新项目规范流程
@@ -11,7 +11,7 @@ description: Use when creating a new GitHub repository from scratch, publishing 
 2. 本地骨架：`scripts/scaffold.sh`
 3. 远程仓库：创建、首次推送、设置、标签、分支保护
 4. 日常改动：分支 → 提交 → PR → 合并 → 核对
-5. 发版：判断时机，调用 `release-skills` 执行
+5. 发版：判断时机，按三段式版本规则调用 `release-skills` 执行
 
 `<skill>` 指本技能目录。本机的 `gh` 偶尔会卡住，所以每个 `gh` 调用都要加超时。超时函数定义在 `<skill>/scripts/timeout.sh`：
 ```bash
@@ -23,7 +23,7 @@ source <skill>/scripts/timeout.sh   # 或把 timeout.sh 的内容贴到这里
 - 本机长期规则优先：PR 标题和正文用中文；合并进主分支前必须先 commit；合并后要核对合并 SHA 和 main 上的 Actions。
 - `Xeubad/oh-mygo-music` 有自己的发布流程（"创建 commit"就是发布），不用本技能。
 - 写 PR 正文时，如果有 `中文PR说明整理` 技能就用它；Python 项目的目录结构交给 `python-project-layout`。
-- **发版（第 5 步）交给 `release-skills` 执行**，本技能只管建仓骨架和日常 PR 流程。
+- **发版（第 5 步）交给 `release-skills` 执行**；本技能负责建仓骨架、日常 PR 流程，并约定由 Agent 自主决定 `vX.Y.Z` 三段式版本号，同时把规则写入目标仓库的 `AGENTS.md`。
 - 删仓库、改可见性、强推、删标签，都要先问用户。
 
 ## 第 0 步：预检
@@ -51,7 +51,7 @@ t 20 gh api user --jq .login
 公开仓库推送前必须扫一次密钥（第 2 步第 3 条）。
 
 ## 第 2 步：本地骨架
-确认或进入目标目录，不要乱动已有的 `.git`，然后按技术栈生成骨架。用 `<skill>/scripts/scaffold.sh <仓库名> <技术栈> <许可证> "<简介>"`，或手动逐项：
+确认或进入目标目录，不要乱动已有的 `.git`，然后按技术栈生成骨架。用 `<skill>/scripts/scaffold.sh <仓库名> <技术栈> <许可证> "<简介>"`（生成 2.1–2.3 的默认文件，已存在文件会跳过且不覆盖；2.4 预提交钩子按需另加），或手动逐项：
 
 ### 2.1 仓库默认文件
 一次创建（不要分步问确认）：
@@ -60,8 +60,14 @@ t 20 gh api user --jq .login
 3. `README.md`：按下面的结构写，徽章要全，表格要平整
 4. `CONTRIBUTING.md`：Conventional Commits（见后）、PR 要过 CI、鼓励先开 Issue
 5. `SECURITY.md`：已知漏洞列表默认无、报告安全问题的联系方式（Email / 私有 Issue）、响应时间承诺（可选）
-6. `CHANGELOG.md`：标准 Keep a Changelog 格式，第一个版本号 `[Unreleased]`，之后每次发版前手动填
+6. `CHANGELOG.md`：标准 Keep a Changelog 格式，第一个版本号 `[Unreleased]`；版本号采用 `vX.Y.Z` 三段式，不带前导零，之后每次发版前整理
 7. `CODE_OF_CONDUCT.md`：Contributor Covenant 2.1
+8. `AGENTS.md`：记录常用命令、PR/CI 流程和版本规则，必须写明：
+   - Git 标签和 GitHub Release 使用 `vX.Y.Z`，包内版本使用 `X.Y.Z`，三段都不能省略；三段均为非负整数且不带前导零，`Z` 不补零、不设 `999` 上限；
+   - 仓库此前没有任何版本 tag 时，首个正式版本默认 `v0.1.0`（不因已有代码或已合并 PR 跳到更高版本）；
+   - 日常 AI 迭代不递增版本号、不自动发版，改动先累积在 `[Unreleased]`；仅在用户要求发版或明确授权发布时，由 Agent 自主决定版本增量：Breaking Change 递增 `X` 并归零 `Y`、`Z`，新增兼容功能递增 `Y` 并归零 `Z`，修复/文档/CI/依赖/重构递增 `Z`；
+   - 发版前跑测试和构建，同步包版本、README 版本徽章和 CHANGELOG，使用 annotated tag 和 GitHub Release；已推送的 tag 不重写、不删除；
+   - 不要未经用户要求自行发版或递增版本号
 
 README 结构（徽章全放在标题下面一行）：
 ```markdown
@@ -124,7 +130,7 @@ jobs:
     steps:
       - run: test "${{ needs.test.result }}" = success
 ```
-- **Node**：矩阵换成 `node-version: [20, 22, 24]`，步骤为 `actions/setup-node@v4`（`cache: npm`）→ `npm ci` → `npm run lint --if-present` → `npm test`
+- **Node**：矩阵按 `endoflife.date` 核对后只放仍在维护的版本（例如 `node-version: [22, 24]`），步骤为 `actions/checkout@v7` + `actions/setup-node@v7`（`cache: npm`）→ `npm ci` → `npm run lint --if-present` → `npm test`；pnpm 项目在 setup-node 前加 `pnpm/action-setup@v6`
 - **Go**：不用矩阵，`actions/setup-go@v5`（`go-version-file: go.mod`）→ `go vet ./...` → `go test ./...` → `go build ./...`
 - **generic**：`test` 只跑 `actions/checkout` 加一个文件检查（例如 markdownlint），保证 `ci` 检查存在
 
@@ -206,7 +212,13 @@ done
 
 ### 3.4 分支保护
 ```bash
-t 60 gh api repos/<owner>/<repo>/branches/main/protection -X PUT --input - <<'EOF'
+GH_TOKEN=$(gh auth token)
+curl --fail-with-body --max-time 30 -sS -X PUT \
+  -H "Authorization: Bearer $GH_TOKEN" \
+  -H "Accept: application/vnd.github+json" \
+  -H "X-GitHub-Api-Version: 2022-11-28" \
+  "https://api.github.com/repos/<owner>/<repo>/branches/main/protection" \
+  --data @- <<'EOF'
 {
   "required_status_checks": {
     "strict": true,
@@ -220,8 +232,10 @@ t 60 gh api repos/<owner>/<repo>/branches/main/protection -X PUT --input - <<'EO
   "allow_deletions": false
 }
 EOF
-t 20 gh api repos/<owner>/<repo>/branches/main/protection --jq '.url' && echo "分支保护已生效"
+gh api repos/<owner>/<repo>/branches/main/protection --jq '.url' && echo "分支保护已生效"
 ```
+注意：本机 `gh api ... --input -` 在传入上面的 JSON 时可能返回 422 `Invalid request.\n\nFor 'links/0/schema', nil is not an object.`；用上面的 curl 原始 API 调用更稳。
+
 解释：
 - `required_status_checks.contexts`：填 CI 里汇总 job 的名字 `ci`。矩阵 job 的检查名会变成 `test (3.12)` 这种，写 `test` 的话 PR 会一直卡在 "Waiting for status to be reported"。所以 CI 模板最后都有一个 `ci` 汇总 job。
 - `required_linear_history` 必须是 `false`：本流程用 Merge Commit 合并，开了线性历史，PR 就永远合并不了。
@@ -310,29 +324,56 @@ t 20 gh pr view --json number,url,state,statusCheckRollup
 
 ## 第 5 步：发版
 
-**交给 `release-skills` 执行。** 本技能只负责判断"什么时候该发版"，具体怎么推断版本号、写 CHANGELOG、打标签、发 GitHub Release，全部调用 `release-skills`（它是通用发布工作流，支持 Node.js / Python / Rust / Claude Plugin / 通用项目，还能回填历史 Release）。
+**交给 `release-skills` 执行，但版本号由 Agent 按以下规则自行决定，不要让用户再选数字。**
+
+### 版本号规则（同时写入每个仓库的 `AGENTS.md`）
+
+- 统一使用三段式 SemVer：Git 标签和 GitHub Release 为 `vX.Y.Z`，`package.json` / `pyproject.toml` / 扩展清单等包内版本为 `X.Y.Z`；三个版本段都不能省略。
+- `X`、`Y`、`Z` 都是非负整数，**不带前导零**；`Z` 不补零（如 `0.2.2`、`0.2.10`、`0.2.100`），不设 `999` 上限，超过后自然增长为四位。
+- **首次发版**：仓库此前没有任何版本 tag（包括新仓库，或代码已完成但尚未发版）时，首个正式版本默认 `v0.1.0` / `0.1.0`，不因代码数量或已合并 PR 数量跳到更高版本。
+- 日常 AI 迭代不递增版本号、不自动发版；改动先累积在 `CHANGELOG.md` 的 `[Unreleased]`。只有用户要求发版或明确授权发布时，Agent 才根据上一个版本以来的变更自行决定 `X.Y.Z`：
+  - 破坏性变更或不兼容改动：递增 `X`，并将 `Y`、`Z` 归零
+  - 新增向后兼容功能：递增 `Y`，并将 `Z` 归零
+  - 修复、文档、CI、依赖升级、重构等：递增 `Z`
+- 无需为了数字单独询问用户；在 PR 或 Release 说明中写清判定理由。0.x 版本也保持三段式。
+- 同步更新所有版本面：包版本、README 版本徽章、CHANGELOG（把 `[Unreleased]` 整理成 `[X.Y.Z] - YYYY-MM-DD`）。
+- 发版前运行测试和构建；发布提交用 `chore: release vX.Y.Z`，通过 CI 后创建 annotated tag `vX.Y.Z`，再创建 GitHub Release。
+- 已推送的 tag 不重写、不移动、不删除（除非用户明确要求）。
 
 触发时机（满足任一条件）：
-1. 功能完整、CI 通过，准备公开发布
-2. 有 Breaking Change，需要 bump major version
-3. 用户明确说"发版 / release / 打标签 / 推送新版本"
+1. 用户明确说“发版 / release / 打标签 / 推送新版本”
+2. 用户明确授权发布某个里程碑或首次公开发布
 
-调用方式：直接用 `Skill` 工具调用 `release-skills`，让它接管版本推断、CHANGELOG 整理、打标签、创建 GitHub Release 的全过程。
+日常 AI 迭代不触发发版；功能完成后先累积到 `[Unreleased]`，等待用户发版指令或授权。
+
+调用方式：直接用 `Skill` 工具调用 `release-skills`，让它接管版本推断、CHANGELOG 整理、打标签、创建 GitHub Release 的全过程。由于用户通常已经授权发版，Agent 自行定好版本号后直接完成闭环，不再二次询问。
+
+**先检查仓库有没有接管发版的工作流。** 已有工作流时，按仓库约定核对触发条件和公开步骤，避免手动创建同一 tag 的 Release。设计 GitHub Actions 发版流程，或排查未触发、草稿未公开、平台资产未到齐时，读 [GitHub Actions 发版形态](references/github-actions-release-patterns.md)。
+
+```bash
+# 版本号示例：首次发版（仓库尚无 tag）→ v0.1.0
+# 版本号示例：上一版 v0.2.1，只有文档/CI/依赖变更 → v0.2.2
+# 发版前确认
+pnpm test && pnpm build
+# 同步 package.json、manifest、README 徽章和 CHANGELOG 后：
+git commit -m "chore: release v0.2.2"
+```
 
 **降级方案**（`release-skills` 不可用时的最小闭环）：
 ```bash
-# 1. 更新 CHANGELOG.md：把 [Unreleased] 整理成 [x.y.z] - YYYY-MM-DD
-git commit -am "chore: 准备 vx.y.z 发布"
+# 1. 更新所有版本面和 CHANGELOG.md：把 [Unreleased] 整理成 [X.Y.Z] - YYYY-MM-DD
+git commit -am "chore: release vX.Y.Z"
 
-# 2. 打附注标签并推送
-git tag -a vx.y.z -m "Release vx.y.z"
-git push origin vx.y.z
+# 2. 通过 CI 后打附注标签并推送
+git tag -a vX.Y.Z -F /tmp/notes.txt
+git push origin vX.Y.Z
 
 # 3. 创建 GitHub Release（notes 从 CHANGELOG 对应版本段落抽取）
-timeout_run 60 gh release create vx.y.z --title "vx.y.z" --notes-file /tmp/notes.txt --verify-tag
-timeout_run 20 gh release view vx.y.z --json tagName,createdAt,url
+timeout_run 60 gh release create vX.Y.Z --title "vX.Y.Z" --notes-file /tmp/notes.txt --verify-tag
+timeout_run 20 gh release view vX.Y.Z --json tagName,createdAt,url
 ```
-SemVer 规则：`fix` → Patch，`feat` → Minor，Breaking Change → Major，0.x 版本不保证兼容。
+
+SemVer 口径：首次发版（仓库尚无任何版本 tag）→ `v0.1.0`；之后 `fix/docs/ci/chore/refactor/perf` → Patch，`feat` → Minor，Breaking Change → Major；0.x 版本同样使用三段式，且版本段不带前导零。
 
 ## 检查清单
 交付前逐条确认：
@@ -344,6 +385,7 @@ SemVer 规则：`fix` → Patch，`feat` → Minor，Breaking Change → Major�
 - [ ] 本地有 `.secrets.baseline` 或 gitleaks 记录，公开仓库扫描通过
 - [ ] PR 模板是中文，提交信息至少有一条是 Conventional Commits 格式
 - [ ] 如果是 Python 项目，`python-project-layout` 技能的体检脚本没有违规
+- [ ] 如需发版，版本号、tag 与 Release 符合三段式规则，Release 对应 `main` 的 CI 已通过
 
 ## 故障排查
 | 现象 | 可能原因 | 解决 |
