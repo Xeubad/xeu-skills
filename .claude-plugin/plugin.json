@@ -25,6 +25,7 @@
     "./skills/dev-gates/dev-planning",
     "./skills/dev-gates/dev-quality",
     "./skills/dev-gates/project-pipeline",
-    "./skills/engineering/github-repo-setup"
+    "./skills/engineering/github-repo-setup",
+    "./skills/engineering/how"
   ]
 }
