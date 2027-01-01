@@ -2,16 +2,16 @@
 
 ![License](https://img.shields.io/github/license/Xeubad/xeu-skills) ![Last Commit](https://img.shields.io/github/last-commit/Xeubad/xeu-skills) ![Issues](https://img.shields.io/github/issues/Xeubad/xeu-skills) ![Pull Requests](https://img.shields.io/github/issues-pr/Xeubad/xeu-skills) ![Stars](https://img.shields.io/github/stars/Xeubad/xeu-skills)
 
-Xeu 自研 agent 技能集合。当前包含 9 个技能，按用途分为开发门禁和工程工具，覆盖架构设计、前端、计划执行、质量验证、项目流水线、AI 代码审查、Python 项目布局、项目汇报和 GitHub 仓库规范。
+Xeu 自研 agent 技能集合。当前包含 10 个技能，按用途分为开发门禁和工程工具，覆盖架构设计、前端、计划执行、质量验证、项目流水线、AI 代码审查、Python 项目布局、项目汇报、GitHub 仓库规范和代码库讲解。
 
 新 agent 进入仓库先读 [AGENTS.md](AGENTS.md)；需要新增、修改或审查技能时，再读 [SKILL-DEVELOPMENT.md](SKILL-DEVELOPMENT.md)。
 
 ## ✨ Features
 
-- **9 个独立技能**：`dev-gates` 5 个，聚焦开发流程门禁；`engineering` 4 个，聚焦工程交付工具。
+- **10 个独立技能**：`dev-gates` 5 个，聚焦开发流程门禁；`engineering` 5 个，聚焦工程交付工具。
 - **按需加载**：每个技能以 `SKILL.md` 为入口，长资料、脚本和模板分别放进 `references/`、`scripts/`、`templates/`。
 - **文档写作与检查**：`github-repo-setup` 内置多语言文档写作规范、文档模板和 `lint_doc.py` 检查脚本。
-- **面向新 agent**：根目录 `AGENTS.md` 提供阅读顺序和仓库边界，插件清单 `.claude-plugin/plugin.json` 声明 9 个技能路径。
+- **面向新 agent**：根目录 `AGENTS.md` 提供阅读顺序和仓库边界，插件清单 `.claude-plugin/plugin.json` 声明 10 个技能路径。
 - **边界清楚**：外部技能（如 `release-skills`、`baoyu-diagram`、`frontend-slides`）不复制进本仓库，缺失时的回退方式写在对应技能中。
 
 ## 🚀 Getting Started
@@ -45,6 +45,7 @@ Xeu 自研 agent 技能集合。当前包含 9 个技能，按用途分为开发
 | `python-project-layout` | Python 项目的目录规划、结构审计和分步迁移 | 新建 Python 项目、文件散落、缺少边界或测试布局 |
 | `project-report` | 把项目整理成汇报：分析仓库、系统架构图、HTML/PDF 演示或可编辑 PPTX | 项目汇报、答辩、评审、演示材料 |
 | `github-repo-setup` | 建仓库、README、徽章、许可证、CI、标签、分支保护；撰写和审查 README、RFC/ADR、runbook、API 参考与故障排查文档；发版流程 | 新建或规范 GitHub 仓库、写或审仓库文档、设计 Actions 发版 |
+| `how` | 解释代码库里某块怎么运作：并行 explorer 探索后综合成架构级讲解；可选多模型架构批判 | 问「X 是怎么工作的」、接手陌生代码、要架构批评 |
 
 `github-repo-setup` 的文档写作规则在 [documentation-writing.md](skills/engineering/github-repo-setup/references/documentation-writing.md)，模板在 [doc-templates.md](skills/engineering/github-repo-setup/references/doc-templates.md)，文档检查脚本是 `scripts/lint_doc.py`；Actions 发版案例在 [github-actions-release-patterns.md](skills/engineering/github-repo-setup/references/github-actions-release-patterns.md)。
 
@@ -59,7 +60,7 @@ Xeu 自研 agent 技能集合。当前包含 9 个技能，按用途分为开发
 | fable 五件 | 不在本仓库技能列表中 | 从 Claude fable 模型提取，留在 magpie library |
 | 中文流程类技能（如 `中文PR说明整理`） | 不在本仓库技能列表中 | 由 Alma 自动总结生成，留在 `~/.config/alma/skills` |
 
-文档写作规范参考了 `leter/zh-tech-writing` 和 `johnqtcg/awesome-skills` 的 `tech-doc-writer`，均以 MIT 许可发布；引用内容及许可信息保留在对应参考文档中。
+文档写作规范参考了 `leter/zh-tech-writing` 和 `johnqtcg/awesome-skills` 的 `tech-doc-writer`，均以 MIT 许可发布；引用内容及许可信息保留在对应参考文档中。`how` 技能改编自 [poteto/how](https://github.com/poteto/how)（MIT，Lauren Tan），上游 prompt 原文与许可保留在 `skills/engineering/how/references/`。
 
 ### 目录结构
 
@@ -69,7 +70,10 @@ xeu-skills/
 ├── README.md                    # 技能地图、使用方式和外部依赖
 ├── SKILL-DEVELOPMENT.md         # 技能开发与维护规则
 ├── .claude-plugin/
-│   └── plugin.json              # 插件清单，声明 9 个技能路径
+│   └── plugin.json              # 插件清单，声明 10 个技能路径
+├── .github/
+│   ├── scripts/                 # CI 辅助检查脚本
+│   └── workflows/ci.yml         # 轻量 CI：清单、文档 lint、本地链接
 ├── skills/
 │   ├── dev-gates/
 │   │   └── <技能名>/
@@ -91,12 +95,13 @@ xeu-skills/
 3. 新增或删除技能时，同步更新 `.claude-plugin/plugin.json` 的 `skills` 列表和本文件的技能地图。
 4. 提交遵循 Conventional Commits，PR 正文使用中文并写清改动内容、测试说明、文档影响和风险；合并后提醒用户用 magpie 同步。
 
-常用检查：
+CI 会在推送到 `main` 和提交 PR 时，在 Python 3.11–3.14 矩阵上自动运行下面的检查（汇总检查名为 `ci`）；本地也可以手动执行：
 
 ```bash
-python3 -m json.tool .claude-plugin/plugin.json >/dev/null
-git diff --check
+python3 .github/scripts/check_plugin.py
 python3 skills/engineering/github-repo-setup/scripts/lint_doc.py README.md AGENTS.md SKILL-DEVELOPMENT.md --lang zh
+python3 .github/scripts/check_links.py README.md AGENTS.md SKILL-DEVELOPMENT.md skills/*/*/SKILL.md
+git diff --check
 ```
 
 ## 📄 License

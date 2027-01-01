@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 仍在 Python 官方维护期内的版本；新增版本前用 endoflife.date 核对
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "${{ matrix.python-version }}"
+      - name: Check plugin.json
+        run: python3 .github/scripts/check_plugin.py
+      - name: Lint docs
+        run: python3 skills/engineering/github-repo-setup/scripts/lint_doc.py README.md AGENTS.md SKILL-DEVELOPMENT.md --lang zh
+      - name: Check links
+        run: python3 .github/scripts/check_links.py README.md AGENTS.md SKILL-DEVELOPMENT.md skills/*/*/SKILL.md
+
+  ci:
+    if: always()
+    needs: [checks]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all matrix checks to pass
+        run: test "${{ needs.checks.result }}" = success
